@@ -1,0 +1,823 @@
+\documentclass{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{ragged2e}
+\usepackage{textpos}
+\usepackage{mathtools}
+\usepackage{subcaption}
+\usepackage{tcolorbox}
+\usepackage{mathrsfs}  
+\usecolortheme{beaver}
+
+%Information to be included in the title page:
+\title{\emph{XVA's}, nuevos retos en la valoración de productos financieros derivados.}
+\author{Claudio Cuevas Pazos  \\ \emph{ccuevas9110@gmail.com}}
+\institute{XXII Congreso Actuarial \\ Universidad Marista}
+\date{2020}
+
+
+\titlegraphic{\includegraphics[width=3cm]{umarista_logo.png}
+}
+
+\AtBeginSection[]
+{
+  \begin{frame}
+    \frametitle{Índice}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\begin{document}
+
+\addtobeamertemplate{frametitle}{}{%
+\begin{textblock*}{100mm}(.9\textwidth,-1cm)
+\includegraphics[height=0.9cm,width=2cm]{umarista_logo.png}
+\end{textblock*}}
+
+\frame{\titlepage}
+\begin{frame}
+    \frametitle{Índice}
+    \tableofcontents
+\end{frame}
+
+\section{Introducción}
+
+
+\begin{frame}
+    \frametitle{Derivados 101}
+
+    \begin{figure}
+        \centering
+        \includegraphics[scale = 0.4]{derivados.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \frametitle{XVA Trading}
+    \begin{figure}
+        \centering
+        \includegraphics[scale = 0.4]{XVA_Diagram.png}
+        \caption{Mesa de Trading de XVA}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Modelo Clásico de Black \& Scholes}
+
+    El modelo de black \& Scholes asume que podemos replicar cualquier derivado utilizando un
+    portafolio autofinanciado que consta del activo subyacente y un bono cupón cero, lo cual conlleva
+    a la siguiente ecuación:
+    \begin{equation}
+        rS\frac{\partial V}{\partial S}+\frac{1}{2}\sigma ^{2} S^{2} \frac{\partial^{2}V}{\partial S^2}+\frac{\partial V}{\partial t} = rV
+    \end{equation}
+
+    Bajo este modelo, vemos que existen varios factores que no se están considerando dentro
+    del modelo, como lo son la calidad crediticia de las contrapartes, el costo de fondeo,
+    el colateral, el margen inicial, etc.
+\end{frame}
+
+\begin{frame}
+    \frametitle{Introducción}
+    \begin{itemize}
+        \item Desde antes de la crisis del 2008, se ha comprobado que los supuestos bajo
+        los que se basa el modelo de Black \& Scholes para la valoración de opciones son
+        bastantante pobres.
+        \item Existen diversas condiciones en el mercado las cuales influyen en los precios
+        de los instrumentos derivados, por lo que al no considerarlos dentro del modelo,
+        podemos estar sub/sobrevaluando ciertos instrumentos. Por ejemplo, podemos mencionar los
+        siguientes factores:
+        \begin{itemize}
+            \item Calidad Crediticia de las contrapartes (CVA)
+            \item Costo de fondeo de los instrumentos derivados (FVA)
+            \item Costo de capital de los instrumentos (KVA)
+            \item Margen inicial de los instrumentos (MVA)
+        \end{itemize}
+        \item Dado que cada uno de estos factores representa un ajuste en la valoración del
+        instrumento derivado, a dichos ajustes se les adjudicó el nombre de XVAs.
+    \end{itemize}
+\end{frame}
+
+\section{Antecedentes}
+
+\begin{frame}
+    \frametitle{Antes de la Crisis del 2008}
+    \begin{itemize}
+        \item Contrapartes consideradas como libres de riesgo.
+        \item Spreads de CDS pequeños.
+        \item Colateral ignorado en la valuación del derivado.
+        \item IBOR como tasa libre de riesgo.
+        \item Los bancos se fondeaban a IBOR
+        \item Los bancos podían fondearse fácilmente via depósitos.
+        \item Spread IBOR - OIS $\approx$ 10 bps.
+        \item No había regulación respecto a plazos de fondeo y a nivel de liquidez.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Despues de la crisis del 2008}
+    
+
+    \begin{itemize}
+        
+        %\setlength\itemsep{1em}
+        \item ”Too big to fail” es una ilusión.
+        \item spreads de CDS grandes.
+        \item IBOR ya no se toma como proxy para una tasa libre de riesgo.
+        \item Los bancos ya no pueden fondearse a IBOR.
+        \item Spread IBOR - OIS $\approx$ 380 bps.
+        \item Los reguladores implementan restricciones regulatorias al plazo del fondeo (NSFR) y a la liquidez del banco (LCR)
+        \item Para los derivados colateralizados, la tasa pagada sobre el colateral recibido
+        surgió como la tasa de descuento (ver \cite{piterbarg2010funding}). En el mismo paper, el
+        el autor sostiene que la parte no colateralizada de un derivado, 
+        debe descontarse con las curvas de fondeo del Banco (asimetría de precios entre
+        contrapartes).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Spread OIS-Euribor}
+    \begin{figure}
+        \centering
+        \includegraphics[scale = 0.7]{euriborois.jpg}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Spreads de CDS}
+    \begin{figure}
+        \centering
+        \includegraphics[scale = 0.7]{CDSSpreads.png}
+        \caption{Aumento de los spreads de CDS a partir de la crisis del 2008}
+    \end{figure}
+\end{frame}
+
+
+\section{Riesgo de contraparte}
+
+\begin{frame}
+    \frametitle[]{¿Qu\'e es el riesgo de contraparte?}
+    \begin{itemize}
+        \item De acuerdo con \cite{gregory2015xva}, el rieso de contraparte puede considerarse
+        como el riesgo existente en un contrato financiero pactado entre dos entidades al evento
+        en el que alguna de ellas no pueda cubrir sus obligaciones contractuales (default).
+        \item Desde este punto de vista, el riesgo de contraparte parece ser muy similar al riesgo
+        de crédito, pero la diferencia fundamental entre ambos es que la pérdida incurrida 
+        por las obligaciones no cubiertas es variable en la mayoría de los casos (exposición).
+        \item El riesgo de contraparte tiende a ser una combinación entre el riesgo de crédito (default)
+        y el riesgo de contraparte (exposición).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \begin{itemize}
+        \item El concepto de \emph{Credit Value Adjustment} o CVA ha ganado una relevancia importante dentro del
+        mercado de derivados.
+        \item Actualmente, es una practica común tomar en cuenta el valor del CVA
+        al momento de valuar un derivado.
+        \item Lo anterior era subestimado en la era ”Pre-Lehman” o hasta descono-
+        cido para varios bancos.
+        \item El CVA es una de las consecuencias más importantes de los últimos años
+        que han repercutido a los mercados financieros. 
+    \end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+    \frametitle{Mitigantes del riesgo de contraparte}
+ La crisis de crédito impulsó el uso de mitigantes de riesgo de crédito. La concientización del hecho que una contraparte pueda no cubrir sus obligaciones (default) ha motivado a  la búsqueda de mecanismos para suavizar dicho evento. Los mecanismos más comunes para dicho propósito son variados, los más comunes son:
+ \begin{itemize}
+ 	\item Neteo (Netting)
+ 	\item Colaterización
+ 	\item Recuponamiento
+ 	\item Uso de contrapartes ''seguras'':
+ 	\begin{itemize}
+ 		\item SPV
+ 		\item CCP
+ 	\end{itemize}
+	 \item Eventos de terinación del contrato
+	 \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Neteo}
+	''Netting'' es uno de los mecanismos más usados para mitigar el riesgo de contraparte. En el evento de default de la contraparte, perderemos $(1-R)$\footnote{$R$ representa la tasa de recuperación de la contraparte.} veces el MtM de los derivados con MtM positivo.\medskip
+	Cabe mencionar que el \textbf{evento de default de la contraparte no nos exhime de pagar el MtM de las operaciones con MtM positivo para la contraparte}. En otras palabras, la pérdida que sufriremos en el evento de default de la contraparte será:\medskip
+	
+	\begin{tcolorbox}[colback=green!5,colframe=green!40!black]
+		\begin{center}
+	$(1-R)\sum_{i=1}^{N}NPV_i^{+}(\tau)$
+	\end{center}
+	\end{tcolorbox}
+
+Donde $\tau$ se define como el momento en el que la contraparte hace default.
+\end{frame}
+
+\begin{frame}{{}}
+	Si existe un acuerdo de neteo, los productos no se consideran ''uno por uno'', entonces, si contamos con el portafolio ''neteado'', solo tendremos pérdiras si el MtM del portafolio entero es positivo para nosotros, i.e., la pérdida por el default de la contraparte será: \medskip
+	
+	\begin{tcolorbox}[colback=green!5,colframe=green!40!black]
+		\begin{center}
+		$(1-R)\left(\sum_{i=1}^{N}NPV_i(\tau)\right)^{+} \leq (1-R)\sum_{i=1}^{N}NPV_i^{+}(\tau)$
+		\end{center}
+	\end{tcolorbox} \medskip
+
+Así, si tenemos un acuerdo de neteo con la contraparte, la pérdida sería menor a que si no lo tuviéramos.
+	
+\end{frame}
+
+\begin{frame}{Ejemplo}
+	Supongamos que hemos cerrado dos operaciones de Swaps con la misma contraparte. Uno de ellos es un ''payer swap'' y el otro es un ''receiver swap'' (ambos valuados ATM). Asumir que la tasa de recuperación de la contraparte es .4. Entonces, pa pérdida potencial en el caso de default en los casos de neteo y no-neteo es:
+	\begin{table}[]
+		\centering
+		\tiny
+		\label{my-label2}
+		\begin{tabular}{c|c|c|c|c}
+			\textbf{Tiempo de Default} & \textbf{NPV payer} & \textbf{NPV Receiver} & \textbf{Pérdida no neteada} & \textbf{Pérdida neteada} \\ \hline
+			0                          & 0                  & 0                     & 0                           & 0                        \\
+			1                          & 10,000             & -10,000               & 6000                        & 0                        \\
+			2                          & 18,000             & -18,000               & 10,800                      & 0                        \\
+			3                          & 8,000              & -8,000                & 4,800                       & 0                        \\
+			4                          & -1,000             & 1000                  & 0                           & 0                       
+		\end{tabular}
+	\end{table}
+
+En este caso en particular, el riesgo de cntraparte es completamente mitigado por el acuerdo de neteo.
+\end{frame}
+
+\begin{frame}{Colaterización}
+	Un mitigante muy usado en la actualidad es el \textbf{colateral}. Dentro de un acuerdo (bilateral) de colaterales, la contraparte que tenga un MtM positivorecibe una garantía  (en forma de dinero, bonos, acciones, etc.) por la cantidad total al MtM. La garantía se postea con cierta freciencia.
+	
+	\begin{tcolorbox}[colback=green!5,colframe=green!40!black]{Ejemplo:}
+	Consideremos un swap bajo un acuerdo de colaterales en dinero (cash) con posteo diario. Esto significa que  cada día se tiene que revisar el valor del swap:
+	\begin{itemize}
+		\item Si el MtM es positivo para mi, la contraparte postea el valor del MtM en cash.
+		\item Si el MtM es ositivo para la contraparte, nosotros debemos de postear el valor del MtM en cash.
+	\end{itemize}
+	En ambos casos el colateral es \textbf{remunerado en tasa OIS.}
+	\end{tcolorbox} \medskip
+	\end{frame}
+
+\begin{frame}{{}}
+	Con el ejemplo anterior, vemos que en elvento de default, la exposición del sobreviviente es mucho menot  que si no hubiera existido un acuerdo de colaterales, ya que solo se estaría expuesto a l movimiento del MtM desde la última fecha de posteo de colateral hasta el momento de default, ésto es: \medskip
+		\begin{tcolorbox}[colback=green!5,colframe=green!40!black]{}
+	\begin{center}
+		$\left( \sum_{i=1}^{N} NPV_i(\tau)-C(\tau) \right)^{+}$,
+	\end{center}
+	\end{tcolorbox} \medskip
+ donde la suma está definida sobre todas las operaciones con la contraarte que tengan el mismo acuerdo de colateral.
+\end{frame}
+
+
+\begin{frame}
+    \frametitle{CCPs}
+    \begin{figure}
+        \includegraphics[width=0.48\textwidth]{ccp1.png}
+        \hfill
+        \includegraphics[width=0.48\textwidth]{ccp2.png}
+     \end{figure}
+     
+\end{frame}
+
+\section{CVA \& DVA}
+\subsection{Probabilidad de Default}
+\begin{frame}
+    \frametitle{Probabilidades de Default}
+    Existen dos formas de obtener las probabilidades de default de una contraparte
+    \begin{itemize}
+        \item Agencias calificadoras (S \& P, Fitch, Moody's)
+        \item CDS
+        \begin{figure}
+            \centering
+            \includegraphics[scale = 0.3]{CDS_quote.png}
+        \end{figure}
+    \end{itemize}
+\end{frame}
+\subsection{Exposición}
+\begin{frame}
+    \frametitle{Exposición}
+    \begin{itemize}
+        \item Comenzaremos definiendo un concepto clave dentro del tema de CVA
+        que es la exposición.
+        \item En un sentido muy amplio, la exposición puede definirse como la
+        cantidad potencial de dinero que podemos perfer en un evento de
+        default, por lo que es de suma importancia el saber cuantificarla con
+        el fin que estemos cubiertos en el dado caso de un evento de default.
+        \item En terminos matemáticos, la exposición queda definida de la siguiente
+        forma:
+    \begin{equation}
+        E_t= \mathbb{E}[NPV_T | \mathscr{F}_t]
+    \end{equation}
+    Esto quiere decir que valuar la exposición es relativamente fácil, solo
+    se toman en consideración las reglas relevantes en los acuerdos de
+    neteo, se agregan las exposiciones de los instrumentos que conformen
+    a un portafolio y obtenemos una exposición general.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \begin{figure}
+        \centering
+        \includegraphics[scale=0.5]{exposition.png}
+        \caption{Ejemplo de cálculo de la exposición sobre un portafolio de instrumentos}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}
+    \begin{itemize}
+        \item Como vimos anteriormente, las mitigantes de riesgo de crédito inciden
+        directamente sobre la exposición.
+        \item Dentro de las principales métricas para medir la exposición se
+        encuentran 3:
+        \begin{itemize}
+            \item Expected Positive Exposure (EE)
+            \item Expected Negative Exposure (ENE)
+            \item Potential Future Exposure ( \% confianza) (PFE).
+        \end{itemize}
+        \item El EE cuantifica el promedio de los valores del portafolio en los que
+        perder\'iamos dinero.
+        \item El ENE Cuantifica el promedio de los valores del portafolio en los
+            cuales la contraparte perderı\'ia dinero.
+            \item El PFE Cuantifica con un nivel de confianza dado, cuál es el nivel de
+            la exposici\'on que esperamos.
+    \end{itemize}
+\end{frame}
+\begin{frame}
+    \begin{figure}
+        \centering
+        \includegraphics[scale = 0.55]{irsexp.png}
+        \caption{M\'etricas de la exposici\'on calculadas para un IRS Swap}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Evento de Default}
+    Asumamos que tenemos una operación cerrada con una 
+    determinada contraparte. Si la contraparte hace default at 
+    tiempo $\tau$, pueden presentarse los siguientes casos 
+    dependiendo del valor de $V_{\tau}$:
+	\begin{itemize}
+        \item Si $V_{\tau} >0$, no recibiremos el valor total del 
+        MtM, sino solo un porcentaje $R$ (tasa de recuperación) , 
+        entonces estaremos perdiendo $(1-R)V_{\tau}$ (\emph{Loss given Default}).
+        \item Si $V_{\tau}<0$, el default de la contraparte 
+        no nos exhime de pagar nuestras responsabilidades, por 
+        lo que tendremos que pagar el valor total de $V_{\tau}$.
+	\end{itemize}
+    Nuestra intuición nos dice que si la probabilidad de que la contraparte haga default es alta, el precio de la operación debería ajustarse con la pérdida esperada dada por el default.
+\end{frame}
+
+\begin{frame}
+    De acuerdo con lo anterior (y con nuestra intuici\'on), el valor del derivado
+considerando un riesgo de contraparte, deberı\'ia quedar dado por la siguiente
+f\'ormula:
+    \begin{equation}
+        \widehat{V}_t = V_t-CVA_t
+    \end{equation}
+
+    Donde $CVA_t$ es la p\'erdida esperada en el evento de defult de la contraparte,
+$\widehat{V}_t$es el valor del derivado considerando el evento de default y $V_t$ es el valor
+del derivado asumiendo que la contraparte es libre de riesgo.
+
+\end{frame}
+
+
+\begin{frame}{C\'alculo del CVA}
+    Uno de los m\'etodos m\'as utilizados para calcular el CVA es discretizando el 
+    intervalo de tiempo $[t,T]$ como $t=t_1 < t_2 \dots t_N=T$, entonces, 
+    para cada intervalo $[t_i,t_{i+1})$ calcular la probabilidad de que 
+    una contraparte haga default en ese intervalo y que la otra haga default 
+    fuera del mismo, $t_{i+1}$ y finalmente, calculando la exposici\'on  positiva asumiendo 
+    independencia de las probabilidades de default y la exposición (\emph{Wrong Way Risk}):
+    \begin{equation}
+        \begin{split}
+            CVA  \approx  &(1-R)\sum_{i=1}^{N-1}P(t,t_i)\mathbb{E}_{\mathbb{Q}}\left [V_{t_i}^{+}  | \mathscr{G}_t,\eta=t_i \right]\\
+            &\mathbb{Q}[t_{i}\leq \tau \leq t_{i+1}|\mathscr{G}_t]\\
+        \end{split}
+    \end{equation}
+    
+\end{frame}
+
+\begin{frame}
+    \frametitle{DVA}
+    \begin{itemize}
+        \item Hasta ahora solo nos preocupaba la posibilidad de que la contraparte
+        hiciera Default, ignorando nuestro propio riesgo de crédito.
+        \item Pero, ¿Qué pasa si consideramos dentro del modelo nuestro propio
+        riesgo de default?
+        \item Si consideramos dicho caso, tendremos una reducción en el valor del
+        insteumento, la cual depende directamente de nuestra probabilidad de
+        impago.
+        \item El impacto en la valuación del derivado debido a nuestra propia
+        probabilidad de default es lo que llamamos \emph{Debt Value Adjustment} (DVA).
+        \item Siguen existiendo dudas sobre la existencia del DVA debido a que no
+        es posible hacer una cobertura de r\'eplica (implicarı\'ia vender nuestro
+        propios CDS).
+        \item Por otro lado, la regulaci\'on pide un cargo por DVA.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{C\'alculo del DVA}
+    Al igual que en el  $CVA$, discretizamos
+    intervalo de tiempo $[t,T]$ como $t=t_1 < t_2 \dots t_N=T$, 
+    para cada intervalo $[t_i,t_{i+1})$ calculamos la probabilidad de nosotros hagamos default en ese intervalo y que la otra haga default 
+    fuera del mismo, $t_{i+1}$ y finalmente, calculando la exposici\'on negativa:
+    \begin{equation}
+        \begin{split}
+            DVA  \approx  &(1-R)\sum_{i=1}^{N-1}P(t,t_i)\mathbb{E}_{\mathbb{Q}}\left [V_{t_i}^{-}  | \mathscr{G}_t,\eta=t_i \right]\\
+            &\mathbb{Q}[t_{i}\leq \tau \leq t_{i+1}|\mathscr{G}_t]\\
+        \end{split}
+    \end{equation}
+Combinando el $CVA$ y el $DVA$ tenemos la siguiente expresión para el valor de nuestro derivado:
+\begin{equation}
+    \widehat{V}_t = V_t-CVA_t + DVA_t
+\end{equation}
+\end{frame}
+
+\section{\emph{FVA}}
+
+
+\subsection{Fondeo}
+
+\begin{frame}
+    \frametitle{¿Qué es el fondeo?}
+\begin{itemize}
+    \item El fondeo es el acto de proporcionar recursos para financiar 
+    una necesidad, programa o proyecto. 
+    
+    \item Generalmente, esta palabra se usa cuando una empresa usa sus reservas 
+    internas para satisfacer su necesidad de efectivo, mientras que el término
+    financiamiento se usa cuando la empresa adquiere capital de fuentes externas. 
+
+    \item Las fuentes de financiamiento incluyen crédito, capital de 
+    riesgo, donaciones, subvenciones, ahorros, subsidios e 
+    impuestos.
+    
+    \item Este dinero lo administra la tesorería de las instituciones y suele cobrar una
+    tasa a las áreas que necesitan el fondeo, la cual conocemos como \emph{Tasa de fondeo}.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Curva en el fondeo}
+    \begin{itemize}
+        \setlength\itemsep{1em}
+        \item Una de las componentes fundamentales para gestionar el \emph{FVA}, será
+        tener una curva de fondeo, la cual se define de la siguiente forma:
+        \begin{equation*}
+            r_F(t) = r(t)+S_F(t),
+        \end{equation*}
+        donde $r_F(t), r(t), S_F(t)$ representan la tasa de fondeo, la tasa libre de riesgo y 
+        el spread de fondeo bancario respectivamente.
+        \item  Para el propósito de valoración y contabilidad, dichas tasas de fondeo deben ser 
+        basadas en una fuente de información observable, lo que nos orilla a buscar distintas fuentes
+        de las que podamos extraer estas tasas de fondeo.
+        \item Además, debemos considerar una estructura temporal para las tasas de fondeo $r_F(t,T)$, ésto 
+        con el fin de conocer la tasa a cobrar para cualquier plazo.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}
+    \frametitle{Propuestas para curva de fondeo}
+    \begin{enumerate}
+        \setlength\itemsep{1em}
+        \item De acuerdo con \cite{gregory2015xva},podemos obtener las tasas de fondeo 
+        implícitas utilizando instrumentos de deuda emitidos por el banco.
+        \item Si no se tuvieran instrumentos con los cuales obtener las tasas de fondeo, podemos
+        utilizar las tasas establecidos por el esquema de \emph{Funds Transfer Pricing} (FTP).
+        \begin{figure}
+            \centering
+            \includegraphics[scale=0.3]{Treasury2.png}
+        \end{figure}
+        \item Si las dos propuestas anteriores no son viables, existe el conceso de Totem (IHS Markit)
+        en donde los bancos contribuyen sus tasas de fondeo con el fin de obtener un \emph{benchmark}
+        razonable para el fondeo a distintos plazos.
+    \end{enumerate}
+    
+\end{frame}
+
+
+\begin{frame}
+\frametitle{FVA}
+
+De acuerdo con \cite{green2015xva}, existen 4 formas de explicar la existencia del FVA
+\begin{enumerate}
+    \item El Funding Value Adjustment o "\emph{FVA}" se define como el costo (beneficio) de un préstamo
+    (depósito) creado por un derivado no colateralizado.
+    \item EL \emph{FVA} se define como el costo (beneficio) del colateral de hacer coberturas teniendo 
+    como componente un contrato CSA.
+    \item No existe un mercado de repo para derivados a diferencia del mercado accionario o de bonos. 
+    \item Costo (beneficio) de no tener un contrato CSA.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}
+    \frametitle{Valoración del \emph{FVA}}
+    Con el fin de valorar el \emph{FVA} para una operación, se propone la siguiente ecuación:
+      
+    \begin{eqnarray}
+        FVA &=& - \sum_{i=1}^{m}EFV(t_i)*FS(t_{i-1},t_i)(t_i-t_{i-1}) \\
+        FS(t_{i-1},t_i) &=& \frac{exp(FS(0,t_i)t_i)-exp(FS(0,t_{i-1})t_{i-1})}{t_i-t_{i-1}} \\
+                        &\approx& \frac{FS(0,t_i)t_i-FS(0,t_{i-1})t_{i-1}}{t_i-t_{i-1}}
+    \end{eqnarray}
+
+    Cabe mencionar que se está asumiendo un mismo fondeo para prestar que para pedir prestado
+    (\emph{FVA} simétrico).
+
+    Dada la poca complejidad en el cálculo de $EFV$, éste método facilita el cálculo del
+    FVA del portafolio considerando efectos de \emph{Netting} y colateral por contraparte
+    y por operación.
+\end{frame}
+
+\begin{frame}
+    \frametitle{\emph{Time to go asymmetric?}}
+    \begin{itemize}
+        \item La fórmula anterior hace un fuerte supuesto sobre las tasas de fondeo, de acuerdo con \cite{IHS2018} aún no
+        existe un conenso sobre como calcular el \emph{FVA}. Por un lado se propone usar la misma curva para
+        depósitos que para préstamos o usar distintas curvas para reflejar el \emph{bid/offer} del mercado.
+        \item La fórmula considerando distintas tasas de depósito y préstamo es la siguiente:
+        \begin{equation*}
+            FVA = \underbrace{-\sum_{j}EPE(t_j)FS_B(t_j) \Delta_{t_{j-1},t_j}}_\text{FCA}-\underbrace{\sum_{j}ENE(t_j)FL_l(t_j) \Delta_{t_{j-1},t_j}}_\text{FBA}
+        \end{equation*}
+        $FS_B(t_j)$ determina el spread de fondeo cuando el derivado necesite fondeo, mientras que $FS_L(t_j)$ es el spread de fondeo cuando el derivado genera fondeo.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Caso con portafolios}
+
+    \begin{figure}
+        \centering
+        \begin{subfigure}{.5\textwidth}
+          \centering
+          \includegraphics[width=1.020\linewidth]{asset_heavy_portfolio.png}
+          \caption{Para el caso de un portafolio con operaciones muy dentro del
+          dinero, la componente del FBA no es relevante al momento de calcular el FVA.}
+          \label{fig:sub1}
+        \end{subfigure}%
+        \begin{subfigure}{.5\textwidth}
+          \centering
+          \includegraphics[width=0.95\linewidth]{balanced_portfolio.png}
+          \caption{Teniendo un portafolio balanceado vemos que el FBA tiene una relevancia Mayor al calcular el FVA. Diferencia entre FVA simetrico y asimetrico}
+          \label{fig:sub2}
+        \end{subfigure}
+        \label{fig:test}
+        \end{figure}
+        De acuerdo con \cite{IHS2018}, es probable ver que el estándar de mercado es el 
+        \emph{FVA} asimétrico, por lo que dependiendo del balance del portafolio, el banco
+        tiene que tomar la decisión de afrontar una amortización para alinearse con el estándar establecido
+        en el corto plazo o esperar para ver si dicho estándar cambia.
+\end{frame}
+
+\begin{frame}
+    \frametitle{{}}
+    \begin{itemize}
+        %\setlength\itemsep{2em}
+        \item El \emph{FVA} puede ser un costo o un beneficio que surge por la necesitad
+        de fondear el derivado durante su vigencia. El costo será un beneficio
+        cuando el derivado genere un \emph{mtm} negativo (cobertura CSA con \emph{mtm} positivo) con el cual se pueden
+        reducir las necesidades de fondeo.
+
+        \item Cuando una operación tenga un \emph{mtm} positivo desde el punto 
+        vista del banco, se tendrá que contribuir colateral por las coberturas con \emph{mtm} negativo. El colateral
+        contribuido de esta forma tendrá que fondearse tomando en cuenta las limitantes regulatorias (NSFR) y el rendimiento
+        que otorgará el colateral será a tasa OIS. Este es el punto fundamental de la necesidad de tomar
+        en cuenta el \emph{FVA} al cerrar operaciones no colateralizadas.
+        
+
+        \item Puede demostrarse por argumentos de réplica que podemos expresar el
+        valor de un derivado no colateralizado en términos del precio con colateralización
+        perfecta más el \emph{FVA}.
+    \end{itemize}
+\end{frame}
+
+\subsection{Gestión del \emph{FVA}}
+
+\begin{frame}
+    \frametitle{Ejemplo : \emph{FVA} de un Swap no colateralizado}
+\begin{itemize}
+    \setlength\itemsep{1em}
+    \item  Si el \emph{mtm} del swap es positivo, entonces el \emph{mtm} de
+    la coberturas será negativas. Dado lo anterior, Se deberá depositar colateral
+    a la contraparte bajo el \emph{CSA}. Por lo que se financiará el colateral
+    pidiendo prestado el efectivo requerido a tasa \emph{rfr} + \emph{S}, donde \emph{S} es el costo de financiamiento a plazo futuro del banco.
+    \item  Asimismo, si el swap presenta una pérdida, habrá una ganancia compensada
+    por las coberturas. En este caso, bajo el \emph{CSA}, el banco recibirá 
+    el colateral excedente. 
+    \item El ejemplo anterior muestra que existe dentro de la operativa no
+    colateralizada un riesgo de fondeo, ya que no sabremos en un futuro la
+    tasa que se deberá pagar por fondear una operacion, ahí la necesidad de un mecanismo para mitigar este riesgo, por lo cual
+    se propone el \emph{FVA} como solución.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Comentarios finales}
+    \begin{itemize}
+        \setlength\itemsep{1em}
+        \item La mayor diferencia entre el \emph{FVA} y otros 
+        costos adicionales, es que el FVA es más fácil de 
+        cuantificar (al menos para los bancos que tienen sistemas 
+        CVA implementados). Creo que continuará la práctica del 
+        mercado de cubrir este costo mediante la ampliación de los 
+        diferenciales \emph{bid-offer}.
+
+        \item Es imperativo tener una calculadora 
+        de rentabilidad marginal que compare las pérdidas y ganancias 
+        comerciales (precio cotizado después de restar el precio neutral 
+        al riesgo y el CVA bilateral) con el FVA y otros costos 
+        incurridos, incluidos los cargos regulatorios de capital. 
+        Solo después de este análisis, se puede tomar la decisión 
+        de ejecutar una operación en particular.
+    \end{itemize}
+
+\end{frame}
+
+\section{IMVA}
+
+\subsection{Initial Margin}
+
+
+\begin{frame}
+    \frametitle{Conceptos básicos}
+    Las Contrapartes Centrales (CCPs) requieren 2 tipos de colateral posteado como margen, así como 
+    una contribución al 
+    fondo de Default. En este caso, nos centraremos en los márgenes:
+    \begin{itemize}
+        \item \emph{Variation Margin (VM)}: Este es un colateral posteado con el fin de mitigar 
+        el cambio en el \emph{mtm} sobre un
+        portafolio de derivados (Igual que en un CSA). 
+        \item \emph{Initial Margin (IM)}:  El margen inicial es necesario para cubrir
+        movimientos en el \emph{mtm} del portafolio durante cualquier situación de cierre potencial, 
+        como un evento de \emph{default} y no pueda cubrirse utilizando el VM. La metodología utilizada para calcular el IM varía de una 
+        CCP a otra, pero una opción popular es el enfoque  desimulación histórica de Monte Carlo para 
+        calcular el VaR o variantes como el CVaR o \emph{Expected Shortfall} (ES).
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Fundamentos}
+\begin{itemize}
+    \setlength\itemsep{1em}
+    \item De acuerdo con BCBS-IOSCO (2015), podemos definir al IM
+    como la cobertura de una posible exposición futura entre el momento del último intercambio de VM y la 
+    liquidación de posiciones al momento de incumplimiento crediticio (\emph{Default}) por 
+    el lado de la contraparte.
+    \item El propósito del márgen en un derivado es reducir el riesgo de contraparte, ya sea a 
+    través de un acuerdo o con un proceso de colateralización. El VM
+    puede reducir el riesgo de contraparte, pero en el evento de \emph{default}, existe un atraso
+    del VM recibido (\emph{Margin Period of Risk o MPoR}).
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Reglamentos de CCPs y mercados bilaterales}
+    \begin{itemize}
+        \setlength\itemsep{1em}
+        \item De acuerdo con los lineamientos establecidos de Contrapartes
+        Centrales (CCPs), el márgen inicial  debe cumplir una prueba de estrés
+        a un nivel de confianza del 99\% con respecto a la distribución estimada
+        de exposiciones futuras.
+        \item Basilea ha llevado encima de la mesa una propuesta con respecto al margen
+        inicial bilateral entre las contrapartes financieras, mediante la cual se pretende
+        que todos los derivados no compensados entre dichas entidades deben estar
+        sujetas al requisito de margen inicial.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Margin Period of Risk \emph{MPoR}}
+    \begin{itemize}
+        \setlength\itemsep{2em}
+        \item El propósito del IM es cubrir pérdidas potenciales durante el llamado \emph{MPoR} o 'Periodo de liquidación'.
+        \item El \emph{MPoR} se refiere al periodo desde el punto en el que la contraparte que hizo default deja de postear
+        VM a tal grado que el riesgo de mercado es neutralizado.
+        \item EL propósito del IM es poder cubrir el \emph{MPoR} en donde el VM no es capaz de cubrir en su totalidad.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Representación del IM}
+    \begin{figure}
+        \includegraphics[width=\linewidth]{margin_pic.jpg}
+        \caption{El cálculo del IM se hace considerando variaciones en la información actual
+        de mercado considerando escenarios pasados (simulación histórica)}
+        \label{fig:boat1}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Introducción al MVA}
+
+    \begin{itemize}
+        \item Una de las interrogantes principales es el costo de fondeo asociado a 
+        contribuir \emph{Initial Margin} (IM) en una operación.
+        \item Otra consideración es entender el beneficio potencial de recibir IM.
+        \item El IM ha tomado relevancia debido a dos aspectos significativos en reformas
+        regulatorias:
+        \begin{enumerate}
+            \item \emph{Clearing Mandate}: Contratos OTC deben ser negociados a través de CCPs, las cuales iimponen ciertos requerimientos contractuales,
+            entre los cuales destaca el posteo de IM con el fin de cubrir escenarios adversos para un nivel de confianza dado.
+            \item \emph{Bilateral Margin rules}: Desde Septiembre del 2016, las operaciones que no vayan por cámara necesitan postear IM. 
+            El IM será custodiado por un tercero y no se pagarán retornos sobre dicho IM.
+        \end{enumerate}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Costos de fondeo del IM}
+        Al igual que el FVA, el IMVA representa un costo de fondeo, sin embargo, existen diferencias fundamentales
+        entre ambos:
+        \begin{table}[]
+            \begin{tabular}{lllll}
+            \cline{1-3}
+                              & FVA                                             & MVA                                                           &  &  \\ \cline{1-3}
+            Fondeo        &  Activos, cash, VM         & Fondear posteo IM                                             &  &  \\
+            Simetría          & Simétrico                                       & Asimétrico  \\
+            Costo / Beneficio & Costo y beneficio. o/n                          & Costo. Sub o/n          \\ \cline{1-3}
+            \end{tabular}
+            \end{table}
+
+\end{frame}
+
+
+\subsection{Cálculo del IMVA}
+\begin{frame}
+    \frametitle{Cálculo del IMVA}
+\begin{itemize}
+    \item Podemos estimar el IMVA utilizando la siguiente aproximación:
+        \begin{equation*}
+            MVA = -\int_0^{\infty}\mathbb{E}[IM(u)]FS(u)du \approx \sum_{i=1}^{m}EIM_{t_i}FS(t_{i-1},t_i)x(\Delta t_i)
+        \end{equation*}
+
+        Siendo $\mathbb{E}[IM(u)]= EIM(u)$ el valor descontado del perfil de margen inicial en el tiempo y $FS(t_{i-1},t_i)$ el spread
+        de fondeo.
+
+    \item Cabe mencionar que el spread de fondeo debe reflejar el tipo de margen posteado (moneda, tipo) y las remuneraciones asociada (cash)
+        o tasa repo.
+    \item A diferencia del FVA, el IMVA no puede derivar su cálculo del CVA y requiere resolver detalles de
+    eficiencia en cálculos computacionales.
+
+        \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{EIM}
+    \begin{itemize}
+        \item Capturar la variablilidad fututra del IM tiene el reto computacional de necesitarse un motor de \emph{American MonteCarlo},
+        debido a que por cada factor de riesgo simulado, debemos calcular el VaR o ES  durante el \emph{MPoR}, lo cual orilla
+        a gran parte de las instituciones a buscar soluciones que no sean computacionalmente tan costosas.
+        \begin{figure}
+            \includegraphics[scale = 0.5]{mporr.PNG}
+            \caption{Para cada tiempo futuro, es necesario estimarel IM dados los factores de riesgo simulados.}
+            \label{fig:boat1}
+        \end{figure}
+    \end{itemize}
+\end{frame}
+
+\section{Conclusiones}
+
+\begin{frame}
+    \frametitle{Conclusiones}
+    \begin{itemize}
+        \item Existen otros ajustes a la valoración como el ColVA, el cual representa el ajuste
+        por la diferencia de fondeo entre una cámara de compensación y el KVA, el cual
+        representa el costo que implica el capital económico de la entidad, sin embargo,
+        aún está en juicio la existencia de dichos ajustes valorativos.
+        \item En la actualidad, existe un consenso para la cuantificación del CVA / DVA, para
+        el caso del FVA, el problema de la valoración está parcialmente acordado, pero para
+        los demás ajustes, aún no existe un acuerdo claro entre las entidades del sistema financiero
+        sobre si realmente existen o realmente estamos sobreestimando los riesgos.
+        \item No obstante, los mercados están concientes que existen ciertos riesgos
+        asociados a las operaciones los cuales deberían considerarse al momento de valorar 
+        los instrumentos financieros derivados.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Trabajo por hacer}
+    \begin{itemize}
+        \setlength\itemsep{2em}
+        \item Existencia de otros ajustes de valoración (LVA, ColVA, KVA).
+        \item Mejorar eficiencia de cálculo (Longstaff-Schwartz, American MonteCarlo).
+        \item Nuevos esquemas de valoración (Deep Learning).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bibliografía}
+    {\footnotesize
+    \bibliography{bibl.bib} }
+    \bibliographystyle{apalike}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,511 @@
+\documentclass[11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{mathrsfs}  
+\usetheme{EastLansing}
+\usepackage{tcolorbox}
+\usepackage{ragged2e}
+\newtheorem{defn}{Definici\'on}[section]
+
+\justifying
+\AtBeginSection[]{
+	\begin{frame}
+		\vfill
+		\centering
+		\begin{beamercolorbox}[sep=8pt,center,shadow=true,rounded=true]{title}
+			\usebeamerfont{title}\insertsectionhead\par%
+		\end{beamercolorbox}
+		\vfill
+	\end{frame}
+}
+
+\usepackage{textpos}
+
+\graphicspath{{I:/DEV01/Nuevos Productos/Claudio/Curso CVA/Diplomado UMA/}}
+
+\begin{document}
+	\author[Claudio Cuevas Pazos]{\includegraphics[]{logo}\\Claudio Cuevas Pazos}
+	\title{Riesgo de contraparte y CVA}
+	%\subtitle{}
+	\logo{logo.png}
+	\institute{Universidad Marista}
+	%\date{}
+	%\subject{}
+	%\setbeamercovered{transparent}
+	\setbeamertemplate{navigation symbols}{}
+	\frame[plain]{\maketitle}
+	
+\addtobeamertemplate{frametitle}{}{%
+\begin{textblock*}{5mm}(.88\textwidth,-.93cm)
+		\includegraphics[height=.9cm,width=1.7cm]{Logo_UMA}
+\end{textblock*}}
+
+\begin{frame}{Contenido del módulo}
+	\tableofcontents
+\end{frame}
+
+\section{Introducci\'on}
+\begin{frame}{Riesgo de contraparte}
+	\begin{itemize}
+		\justifying
+		\item El concepto de CVA ha ganado una relevancia importante dentro del mercado de derivados.
+		\item Actualmente, es una practica común tomar en cuenta el valor del CVA al momento de valuar un derivado.
+		\item Lo anterior era subestimado en la era ''Pre-Lehman'' o hasta desconocido para varios bancos.
+		\item  CVA  es una de las consecuencias más importantes de los últimos años que han repercutido a los mercados financieros. Resumiremos los cambios más importantes en la siguiente tabla:
+	\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{{}}
+	\begin{table}[]
+		\centering
+		\tiny
+		\label{my-label}
+		\def\arraystretch{1.5}
+		\begin{tabular}{l|l}
+			\multicolumn{1}{c|}{\textbf{Antes de la crisis del 2009}} & \multicolumn{1}{c}{\textbf{Después de la crisis del 2009}}         \\ \hline
+			Habían contrapartes libres de riesgo                      & CCR le afecta a todas las entidades financieras           \\
+			Existían las entidades ''Too big to fail''                  & ''Too big to fail'' es una ilusión                          \\
+			Spreads de CDS pequeños                                   & Spreads de CDS gryes                                    \\
+			Falta de coberturas por riesgo de contraparte             & Riesgo de contraparte cubierto                            \\
+			Uso marginal de contrapartes centrales (CCP)              & Uso de CCP impulsado por reguladores                      \\
+			CVA ignorado                                              & CVA valuado y cubierto                                    \\
+			Riesgo de crédito propio ignorado                         & Riesgo de crédito propio tomado en cuenta                 \\
+			Colateral ignorado en la valuación del derivado           & Colateral tomado en cuenta para la valuación del derivado \\
+			Tenor basis insignificante                                & Tenor basis significante                                  \\
+			No hay requerimientos de capital por concepto de CVA      & Basilea III pide capital por concepto de CVA              \\
+			Descuento de flujos a tasa Libor                          & Tasas de fondeo/colateral para descontar                  \\
+			Tasa Libor representativa para fondeo                     & Se toma en cuenta el FVA                                 
+		\end{tabular}
+	\end{table}
+Como podemos ver, han habidos gryes cambior en lo que se refiere a riesgo de contraparte (CCR), por lo que los bancos están poniendo gryes esfuerzos en adaptarse a este nuevo marco.
+\end{frame}
+
+\begin{frame}{{}}
+	\begin{figure}
+		\centering
+		\includegraphics[width=.8\linewidth]{cds_spreads}
+		\caption[fuente: Bloomberg]{Spreads de CDS\footnote{fuente: Bloomberg}}
+		\label{fig:cdsspreads}
+	\end{figure}
+\end{frame}
+
+	\begin{frame}
+	\frametitle{Exposiciones y probabilidades de incumplimiento}
+	\begin{itemize}
+		\item Para calcular el CVA de una operaci\'on, necesitamos la probabilidad de default correspondiente a la contraparte y la exposici\'on del derivado
+		para futuros escenarios..
+		\item La forma m\'as com\'un para calcular el CVA es mediante una simulaci\'on Montecarlo, ya que el CVA depende de muchos factores estoc\'asticos que deben incluirse al valuar la posici\'on del portafolio.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Insumos para c\'alculo de CVA}
+	\begin{itemize}
+			\item \textbf{Curva de Cr\'edito:} En el caso de que la contraparte tenga cotizaciones l\'iquidas de CDS, se construye una curva de probabilidades a partir de dichos instrumentos. 
+		\item \textbf{CDS no l\'iquido:} En este caso, utilizamos un "proxi". Este proxi es tomado de un CDS cuyo subyacente es un \'indice relacionado con la contraparte, o tambi\'en suelen tomarse CDS de entidades relacionadas por la contraparte (Rating, Sector, Geograf\'ia).
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{C\'alculo de la exposici\'on}
+	\begin{itemize}
+		\item Soluci\'on Anal\'itica: En casos particulares, se tienen las soluciones anal\'iticas para el c\'alculo de las exposiciones, como lo es el caso de Swaps o forwards.
+		\item  Se puede resolver el NPV del derivado a trav\'es de un motor de PDE's o una \'arbol, guardyo la malla resultante.
+		\item American Montecarlo: Otra opci\'on es utilizar un algoritmo de Montecarlo para calcular las exposiciones en cada momento desde el inicio hasta el final del derivado.
+	\end{itemize}
+\end{frame}	
+	
+\section{Riesgo de Cr\'edito un poco mas te\'orco}
+\begin{frame}
+	Nuestra discusi\'on compienza por el evento de default de la contraparte (el cual llamaremos $\tau$). Este evento se caracteriza porque es el momento en el cual la contraparte no puede cumplir sus obligaciones para con otras entidades. $\tau$ es un tiemo aleatorio que usualmente se modela de dos formas:
+	\begin{itemize}
+		\item Modelos Estructurales (Merton 1974).
+		\item Modelos reducidos (de intensidad, o de riesgo).
+	\end{itemize}
+\end{frame}
+\subsection{Modelos Estructurales}
+
+\begin{frame}{Supuestos}
+	\begin{itemize}
+		\item Trabajo de Robert Merton (Rings a Bell).
+		\item Supuesto: Asumimos que una compañ\'ia emite un bono corporativo cuyo vencimiento es a tiempo $T$. Al tiempo $T$, la compañ\'ia no es capaz de cubrir las obligaciones que el bono representa, por lo que decimos que hubo un tiempo de default.
+		\item Bajo este supuesto, el evento de default solo puede ocurrir al tiempo $T$ y se activa dado que el valor del bono sobrepasa el valor de la compañ\'ia
+		\item Trabajo posterior por Black \& Cox (1976), donde utilizan un modelo de primera ocurrencia para el tiempo de default. 
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Supuestos de Movimiento Browniano Geom\'etrico}
+	\begin{itemize}
+		\item La hip\'otesis fundamental de los modelos estructurales es que el valor de la comañ\'ia evoluciona de acuerdo a un movimiento Browniano Geom\'etrico (Com\'un para Equity y B\&S).
+		\item Denotemos a $V_t$ como el valor de la compañ\'ia a tiempo $t$, bajo la medida neutral al riesgo:
+		\begin{equation}
+		dV_t =(r-k)V_t dt+\sigma V_t dW_t,
+		\end{equation}
+		$r$ es la tasa libre de riesgo :(, $k$ es el dividend yield, y $\sigma$ es la volatilidad. 
+		\item $V_t$ es visto como la suma de el equity de la firma $S$ y las deudas que tenga $D$.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Modelo de Merton}
+	\begin{itemize}
+		\item En el modelo de Merton, existe el pago de una deuda a tiempo $T$ con valor $L$ y la compañ\'ia hace default solamente a tiempo $T$, dicho evento se excribe $\{V_T \leq L\}$, es decir, el valor final de la compañ\'ia est\'a debajo del nivel $L$. Sabemos que la soluci\'on al modelo para $V_t$ est\'a dada por		
+		\begin{equation}
+		log (V_T)=log(V_0)+(r-k-\sigma ^{2}/2)T + \sigma W_T,
+		\end{equation} 
+		Utilizando lo desarrollado arriba,
+		\begin{equation}
+		\{log(V_T) \leq log(L) \}=\bigg{\{} N(0,1)\leq \frac{log(\frac{L}{V_0})-(r-k-\sigma^{2}
+			/2)T}{\sigma \sqrt{T}}  \bigg{\}}
+			\end{equation}
+		\end{itemize}
+	\end{frame}
+\begin{frame}{Comentarios en el modelo estructural}
+	\begin{itemize}
+		\item Supongamos que queremos calcular la lasa de riesgo bajo este modelo, la cul est\'a dada por:
+		\begin{equation}
+		\lambda =\lim_{T \rightarrow 0}\frac{\mathbb{Q}[ \tau \leq T]}{T}
+		\end{equation}
+		\item Bajo este modelo, puede demostrarse que $\lambda =0$.
+		\item Como veremos mas adelante, el modelo de tasa de riesgo constante
+		\begin{equation}
+		 \mathbb{Q}(\tau \leq T)=1-e^{-\lambda T}
+		 \end{equation}
+		 Da como resultado $\lambda > 0$.
+		 \item Lo anterior es crucial, dado que que los modelos estructurales asumen spreads de cr\'edito nulos en el corto plazo, mientras que los modelos de intensidad si asumen srpreads de cr\'edito en el corto plazo.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\begin{itemize}
+		\item Lo anterior es una gran ventaja para los modelos de intensidad, dado que al momsnto de calibrar nuestro modelo a mercado, el modelo se ajustar\'a mejor dado que si se ven spreads de cr\'edito en el corto plazo.
+	\end{itemize}
+\end{frame}
+
+\subsection{Modelos de intensidad}
+\begin{frame}
+	Los modelos de intensidad describen el modelo de default como un proceso de saltos ex\'ogeno al valor de la compañ\'ia, siendo mas precisos, el tiempo aleatorio $\tau$ es modelado como el primer salto de un proceso poisson con intensidad determinista o estoc\'astica (Cox). Este modelo, como fue mencionado anteriormente, es adecuado para modelar los spreads de cr\'edito , y en la formulaci\'on est\'andar, puede ser utilizado para calibrarse con los precios observables en mercado de Credit Default Swaps (CDS).
+	
+	Antes de que la compañ\'ia haga default (O que el proceso Poisson de su primer salto), la probabilidad neutral al riesgo de hacer default (saltar) en un intervalo infinitesimal de tiempo, queda dada por la siguiente expresi\'on
+	
+	\begin{equation}
+	\mathbb{Q}(\tau \in [t,t+dt] | \tau >t, \ info  \ mercado \ hasta \ t)=\lambda_t dt
+	\end{equation}
+\end{frame}
+
+\section{Mitigantes del riesgo de crédito}
+\begin{frame}
+ La crisis de crédito impulsó el uso de mitigantes de riesgo de crédito. La concientización del hecho que una contraparte pueda no cubrir sus obligaciones (default) ha motivado a  la búsqueda de mecanismos para suavizar dicho evento. Los mecanismos más comunes para dicho propósito son variados, los más comunes son:
+ \begin{itemize}
+ 	\item Neteo (Netting)
+ 	\item Colaterización
+ 	\item Recuponamiento
+ 	\item Uso de contrapartes ''seguras'':
+ 	\begin{itemize}
+ 		\item SPV
+ 		\item CCP
+ 	\end{itemize}
+	 \item Eventos de terinación del contrato
+	 \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Neteo}
+	''Netting'' es uno de los mecanismos más usados para mitigar el riesgo de contraparte. En el evento de default de la contraparte, perderemos $(1-R)$\footnote{$R$ representa la tasa de recuperación de la contraparte.} veces el MtM de los derivados con MtM positivo.\medskip
+	Cabe mencionar que el \textbf{evento de default de la contraparte no nos exhime de pagar el MtM de las operaciones con MtM positivo para la contraparte}. En otras palabras, la pérdida que sufriremos en el evento de default de la contraparte será:\medskip
+	
+	\begin{tcolorbox}[colback=green!5,colframe=green!40!black]
+		\begin{center}
+	$(1-R)\sum_{i=1}^{N}NPV_i^{+}(\tau)$
+	\end{center}
+	\end{tcolorbox}
+
+Donde $\tau$ se define como el momento en el que la contraparte hace default.
+\end{frame}
+
+\begin{frame}{{}}
+	Si existe un acuerdo de neteo, los productos no se consideran ''uno por uno'', entonces, si contamos con el portafolio ''neteado'', solo tendremos pérdiras si el MtM del portafolio entero es positivo para nosotros, i.e., la pérdida por el default de la contraparte será: \medskip
+	
+	\begin{tcolorbox}[colback=green!5,colframe=green!40!black]
+		\begin{center}
+		$(1-R)\left(\sum_{i=1}^{N}NPV_i(\tau)\right)^{+} \leq (1-R)\sum_{i=1}^{N}NPV_i^{+}(\tau)$
+		\end{center}
+	\end{tcolorbox} \medskip
+
+Así, si tenemos un acuerdo de neteo con la contraparte, la pérdida sería menor a que si no lo tuviéramos.
+	
+\end{frame}
+
+\begin{frame}{Ejemplo}
+	Supongamos que hemos cerrado dos operaciones de Swaps con la misma contraparte. Uno de ellos es un ''payer swap'' y el otro es un ''receiver swap'' (ambos valuados ATM). Asumir que la tasa de recuperación de la contraparte es .4. Entonces, pa pérdida potencial en el caso de default en los casos de neteo y no-neteo es:
+	\begin{table}[]
+		\centering
+		\tiny
+		\label{my-label2}
+		\begin{tabular}{c|c|c|c|c}
+			\textbf{Tiempo de Default} & \textbf{NPV payer} & \textbf{NPV Receiver} & \textbf{Pérdida no neteada} & \textbf{Pérdida neteada} \\ \hline
+			0                          & 0                  & 0                     & 0                           & 0                        \\
+			1                          & 10,000             & -10,000               & 6000                        & 0                        \\
+			2                          & 18,000             & -18,000               & 10,800                      & 0                        \\
+			3                          & 8,000              & -8,000                & 4,800                       & 0                        \\
+			4                          & -1,000             & 1000                  & 0                           & 0                       
+		\end{tabular}
+	\end{table}
+
+En este caso en particular, el riesgo de cntraparte es completamente mitigado por el acuerdo de neteo.
+\end{frame}
+
+\begin{frame}{Colaterización}
+	Un mitigante muy usado en la actualidad es el \textbf{colateral}. Dentro de un acuerdo (bilateral) de colaterales, la contraparte que tenga un MtM positivorecibe una garantía  (en forma de dinero, bonos, acciones, etc.) por la cantidad total al MtM. La garantía se postea con cierta freciencia.
+	
+	\begin{tcolorbox}[colback=green!5,colframe=green!40!black]{Ejemplo:}
+	Consideremos un swap bajo un acuerdo de colaterales en dinero (cash) con posteo diario. Esto significa que  cada día se tiene que revisar el valor del swap:
+	\begin{itemize}
+		\item Si el MtM es positivo para mi, la contraparte postea el valor del MtM en cash.
+		\item Si el MtM es ositivo para la contraparte, nosotros debemos de postear el valor del MtM en cash.
+	\end{itemize}
+	En ambos casos el colateral es \textbf{remunerado en tasa OIS.}
+	\end{tcolorbox} \medskip
+	\end{frame}
+
+\begin{frame}{{}}
+	Con el ejemplo anterior, vemos que en elvento de default, la exposición del sobreviviente es mucho menot  que si no hubiera existido un acuerdo de colaterales, ya que solo se estaría expuesto a l movimiento del MtM desde la última fecha de posteo de colateral hasta el momento de default, ésto es: \medskip
+		\begin{tcolorbox}[colback=green!5,colframe=green!40!black]{}
+	\begin{center}
+		$\left( \sum_{i=1}^{N} NPV_i(\tau)-C(\tau) \right)^{+}$,
+	\end{center}
+	\end{tcolorbox} \medskip
+ donde la suma está definida sobre todas las operaciones con la contraarte que tengan el mismo acuerdo de colateral.
+\end{frame}
+
+\section{C\'alculo del CVA para un derivado 'Stand Alone'}
+\begin{frame}{{}}
+	Asumamos que tenemos una operación cerrada con una determinada contraparte. Si la contraparte hace default at tiempo $\tau$, pueden presentarse los siguientes casos dependiendo del valor de $V_{\tau}$:
+	\begin{itemize}
+		\item Si $V_{\tau} >0$, no recibiremos el valor total del MtM, sino solo un porcentaje $R$ (tasa de recuperación) , entonces estaremos perdiendo $(1-R)V_{\tau}$.
+		\item Si $V_{\tau}<0$, el default de la contraparte no nos exhime de pagar nuestras responsabilidades, por lo que tendremos que pagar el valor total de $V_{\tau}$.
+	\end{itemize}
+
+Nuestra intuición nos dice que si la probabilidad de que la contraparte haga default es alta, el precio de la operación debería ajustarse con la pérdida esperada dada por el default.
+\end{frame}
+
+\begin{frame}
+	De acuerdo con lo anterior (y con nuestra intuición), el valor del derivado consideryo probabilidad de default debería quedar dado por la siguiente fórmula:
+	\begin{equation}
+	\widehat{V}_t=V_t-CVA_t
+	\end{equation}
+	Donde $CVA_t$ es la pérdida esperada en el evento de defult de la contraparte, $\widehat{V}_t$ es el valor del derivado consideryo el evento de default y $V_t$ es el valor del derivado asumiendo que la contraparte es libre de riesgo.
+\end{frame}
+
+\begin{frame}
+	Si ahora consideramos eventos crediticios, el espacio de probabilidad filtrado $(\Omega, \mathscr{F}, \mathbb{P},\mathscr{F}_t)$ no es el habitual, ya que $\Omega$ contiene información ''adicional'' a la información que estamos acostumbrados normalmente (eventos del mercado exclusivamente). Dentro de nuestro espacio $\Omega$ se encuentran eventos relacionados con factores crediticios.
+	
+	Y la medida neutral al riesgo $\mathbb{Q}$ asociada al numerario $B_t$, tal que 
+	\begin{equation}
+	dB_t=B_t r_t dt, \ \ B_0=1
+	\end{equation}
+	\begin{defn}[Valor Base]
+	Portafolio de flujos de efectivo entre dos contrapartes en la ausencia de riesgo de default en las fechas
+	$t= \xi_1 \leq \xi_2, \dots, \leq \xi_m=T$, , denotaremos al valor base como $V_t$ y su expresi\'on matem\'atica es la siguiente:
+	\begin{equation}
+	V_t=B_t \sum_{i=1}^{m}\mathbb{1}_{\{t \leq \xi_i\}}\mathbb{E}_{\mathbb{Q}}\left[ \frac{C_i}{B_{\xi_i}} \bigg{|} \mathscr{F}_t \right] 
+	\end{equation}
+	\end{defn}
+\end{frame}
+
+\begin{frame}
+	
+	Asumiremos que existe una tasa de recuperaci\'on parcial en caso del default por parte de la contraparte. Tambi\'en tomemos como supuesto que el valor de un dervado cualquiera puede verse como el valor base. Dado lo anterior, el valor de cualquier Derivado suceptible al riesgo de contraparte puede expresarse de la siguiente forma:
+	
+	\begin{equation}
+	\begin{split}
+	\widehat{V}_T&=V_T \mathbb{1}_{\{\tau >T\}}+R\ V_\tau^{+} \mathbb{1}_{\{t < \tau \leq T\}} +\ V_\tau^{-} \mathbb{1}_{\{t < \tau \leq T\}}\\
+	&=V_T(1- \mathbb{1}_{\{t < \tau \leq T\}})+R\ V_\tau^{+} \mathbb{1}_{\{t < \tau \leq T\}} +(V_\tau-V_\tau^{+}) \mathbb{1}_{\{t < \tau \leq T\}}
+	\end{split}
+	\end{equation}
+	El proceso $\widehat{V}_T$ es una martingala bajo el numerario y medida $(B_t,\mathbb{Q})$, por lo que podemos calcular el valor base al tiempo $t$ de la sifuiente forma:
+	
+	\begin{equation} \label{eq:hola}
+	\widehat{V}_t=B_t\mathbb{E}_{\mathbb{Q}}\left[\frac{V_T}{B_T}|\mathscr{F}_t\right]-B_t\mathbb{E}_{\mathbb{Q}}\left[(1-R)\frac{V_\tau^{+}}{B_\tau}\mathbb{1}_{\{t < \tau \leq T\}}|\mathscr{F}_t\right].
+	\end{equation}
+	
+\end{frame}
+
+\begin{frame}
+	$(1-R)$ representa la cantidad de dinero que la contraparte no podrá pagar en caso de default, a dicha cantidad suele llam\'arsele \textit{loss given default}. Podemos desarrollar el \'ultimo t\'ermino de la ecuaci\'on ~\ref{eq:hola} para ver el valor del CVA en t\'erminos del modelo de intensidad asociado (no muy usual en la pr\'actica):
+	\begin{equation}
+	\begin{split}
+	\widehat{V}_t&=V_t-(1-R)\mathbb{E}_{\mathbb{Q}}\left[V_\tau^{+}P(t,\tau)\mathbb{1}_{\{t < \tau \leq T\}}|\mathscr{F}_t\right]\\
+	&=V_t-\mathbb{1}_{\{  \tau>t \}}(1-R)\int_{t}^{T}\mathbb{E}_{\mathbb{Q}}\left[V_u^{+}P(t,u)   \lambda(u)e^{-\int_{t}^{u}\lambda(s)ds}   |\mathscr{G}_t\right]du\\
+	&=V_t-\mathbb{1}_{\{  \tau>t \}}(1-R)\int_{t}^{T}\mathbb{E}_{\mathbb{Q}}\left[V_u^{+}   \lambda(u)e^{-\int_{t}^{u}r(s)+\lambda(s)ds}   |\mathscr{G}_t\right]du,
+	\end{split}
+	\end{equation}
+\end{frame}
+
+\begin{frame}{Conclusiones del modelo de CVA}
+	
+		\begin{itemize}
+			\item Uno de los problemas detr\'as de este planteamiento es que se asume que el inversionista es "libre de riesgo", no obstante, este enfoque es v\'alido para la valuaci\'on de opciones, en donde la prima se paga por adelantado, ergo, el riesgo de cr\'edito por la posici\'on corta no se necesita considerar.
+		\end{itemize}
+	
+	
+\end{frame}
+	\begin{frame}{CVA Bilateral o BCVA}
+		Este concepto es utilizado cuyo ambas contrapartes est\'an sujetas a una transacci\'on bilaterial (por ejemplo un swap) y ambas tienen una probabilidad de default positiva.
+		
+		\begin{defn}[\textbf{Bilateral Credit Adjustment (BCVA).}] 
+			Usualmente al BCVA se le conoce como la diferencia entre CVA y DVA, sin embargo, \'esto solo es totalmente cierto cuyo la probabilidad de default entre las contrapartes es independiente. Ya que el evento que se quiere modelar es el \textit{first to default}.
+			The difference between CVA y DVA. BCVA is thus a positive or negative value which is subtracted to the risk-free price of a derivative. Throughout the following chapters, the issuer or investor of a financial instrument will be called S y the counterparty will be called B.
+		\end{defn}
+		
+	\end{frame}
+	
+	\begin{frame}
+		Vamos a mencionar dos importantes supuestos relacionados con los flujos futuros al momento en el que las contrapartes hacen default:
+		\begin{enumerate}
+			\item Si la contraparte B hace default antes o al vencimiento $T$ del contrato y antes del inversionista S (i.e. $ \tau_B \leq T$ y $ \tau_B < \tau_S$) y el Mark To Market es negativo para S, (i.e. $V_{\tau_B} > 0$), entonces, S le paga a B el total del Mark to Market. Si ahora, el Mark to Market para S es positivo (i.e. $V_{\tau_B} <0$), entonces B le paga a  S el Mark to Market multiplicado por una tasa de recuperaci\'on $R^B$.
+			\item Si el inversionista S hace default antes que B y antes del vencimiento $T$ del contrato (i.e. $ \tau_S \leq T$ y $ \tau_S < \tau_B$) y se le debe dinero por B, (i.e. $V_{\tau_S} > 0$), entonces, se le paga la totalidad del Mark To Market. Si ocurre lo contrario ($V_{\tau_B} <0$), entonces S le paga a B el Mark To Market multiplicado por una tasa de recuperaci\'on $R^S$.
+		\end{enumerate}
+	\end{frame}
+	
+	\begin{frame}
+		Bajo los supuestos mostrados anteriormente, sea  $t=\xi_1\leq \xi_2 \dots \leq \xi_n=T$ una partici\'on del intervalo $[t,T]$. El valor del portafolio considerando riesgo de contraparte puede verse de la siguiente forma:
+		
+		\begin{equation} \label{ch1:cva1}
+		\begin{split}
+		\widehat{V}_t & =B_t\left ( \sum_{i=1}^{n}\mathbb{1}_{\left \{ t \leq \eta_i \right \}} \mathbb{E}_{\mathbb{Q}}\left [ \frac{C_i}{B_{\xi_i}}\mathbb{1}_{\left \{ \eta_i= \xi_i \right \}} \bigg{|} \mathscr{F}_t \right] \right )\\
+		&  + \mathbb{1}_{\left \{ t \leq \tau_B \right \}}B_t\left ( \mathbb{E}_{\mathbb{Q}}\left [ \frac{R^BV_{\tau_B}^{+}+V_{\tau_B}^{-}}{B_{\tau_B}}\mathbb{1}_{\left \{ \eta_i= \tau_B \right \}} \bigg{|} \mathscr{F}_t \right] \right )\\
+		& + \mathbb{1}_{\left \{ t \leq \tau_S \right \}}B_t\left ( \mathbb{E}_{\mathbb{Q}}\left [ \frac{R^SV_{\tau_S}^{-}+V_{\tau_S}^{+}}{B_{\tau_S}}\mathbb{1}_{\left \{ \eta_i= \tau_S \right \}} \bigg{|} \mathscr{F}_t \right] \right )
+		\end{split}
+		\end{equation}
+		
+	Donde $V_t^{+}$,$V_t^{-}$ y $\eta_i$ son definidos de la siguiente forma:
+		\begin{equation*}
+		\begin{split}
+		\eta_i &:=min\{\tau_S,\tau_B,\xi_i\}\\
+		V_s^{+}&:=max\{V_s,0\}\\
+		V_s^{-}&:=min\{V_s,0\}
+		\end{split}
+		\end{equation*}
+	\end{frame}
+	
+	
+	\begin{frame}
+		A partir de la expresi\'on anterior, nuestro objetivo es llegar a una expresi\'on de la forma:
+			\begin{equation}
+			\widehat{V}_t=V_t+V_t^{CVA}+V_t^{DVA},
+			\end{equation}
+			donde los dos \'ultimos t\'erminos corresponden al cargo por CVA y DVA respectivamente, y son dados por las siguientes expresiones:
+			\begin{align}\label{ch1:cvadva}
+			V_t^{CVA} & = -\mathbb{1}_{\left \{ t \leq \tau_B \right \}}(1-R^B)\mathbb{E}_{\mathbb{Q}}\left [V_{\tau_B}^{+} \frac{B_t}{B_{\tau_B}}\mathbb{1}_{\left \{ \eta_i= \tau_B \right \}} \bigg{|} \mathscr{F}_t \right]\\
+			V_t^{DVA}& = -\mathbb{1}_{\left \{ t \leq \tau_S \right \}}(1-R^S)\mathbb{E}_{\mathbb{Q}}\left [V_{\tau_S}^{-} \frac{B_t}{B_{\tau_S}}\mathbb{1}_{\left \{ \eta_i= \tau_S \right \}} \bigg{|} \mathscr{F}_t \right]
+			\end{align}
+		
+	\end{frame}
+	
+	\begin{frame}
+		Asumiendo un modelo de intensidad reducido para las probabilidades de default, las ecuaciones anteriores pueden ser vistas de la siguiente forma:
+		
+		\begin{equation}\label{holass2}
+		\begin{split}
+		\widehat{V}_t  = V_t &-\mathbb{1}_{\left \{ t \leq \tau_B \right \}}(1-R^B)\int_{t}^{T}\mathbb{E}_{\mathbb{Q}}\left [V_{u}^{+}\lambda_S(u) e^{-\int_{t}^{u}r(s)+\lambda_B(u)+\lambda_S(u)ds} \bigg{|} \mathscr{G}_t \right]du\\
+		&-\mathbb{1}_{\left \{ t \leq \tau_S \right \}}(1-R^S)\int_{t}^{T}\mathbb{E}_{\mathbb{Q}}\left [V_{u}^{-}\lambda_B(u) e^{-\int_{t}^{u}r(s)+\lambda_S(u)+\lambda_B(u)ds} \bigg{|} \mathscr{G}_t \right]du
+		\end{split}
+		\end{equation}
+		
+		
+		En el caso donde asumimos que no existe WWR, podemos asumir que el valor del derivado no depende de la calidad crediticia de la contraparte (malo).
+		
+	\end{frame}
+	
+	\begin{frame}
+		\begin{itemize}
+			\item En general, los procesos $r$, $\lambda_B$ y $\lambda_S$ no son independientes, entonces, no existe solci\'on anal\'itica para calcular el valor del BCVA expl\'icitamente, por lo que la \'unica forma de calcular este valor ser\'a implementando un esquema num\'erico (Monte Carlo por ejemplo).
+			\item Todas estas limitantes hacen que no sea viable trabajar con este supuesto, por lo que se adoptan otras ideas como calcular el valor del BCVA utilizando un modelo semi-anal\'itico. 
+		\end{itemize}
+		 
+	\end{frame}
+	
+	\begin{frame}{C\'alculo Semi- anal\'itico para el BCVA}
+		Uno de los m\'etodos m\'as utilizados para calcular esta integral es discretizando el intervalo de tiempo $[t,T]$ como $t=t_1 < t_2 \dots t_N=T$, entonces, para cada intervalo $[t_i,t_{i+1})$ calcular la probabilidad de que una contraparte haga default en ese intervalo y que la otra haga default fuera del mismo, $t_{i+1}$ y finalmente, calculando la exposici\'on asumiendo independencia de las probabilidades de default:
+		\begin{equation}\label{eq:BCVAdiscr}
+		\begin{split}
+		BCVA  \approx  &-(1-R^B)\sum_{i=1}^{N-1}\mathbb{E}_{\mathbb{Q}}\left [V_{t_i}^{+} P(t,t_i) | \mathscr{G}_t,\eta=t_i \right]\\
+		&\mathbb{Q}[t_{i}\leq \tau_B \leq t_{i+1}, t_{i+1} \leq \tau_S|\mathscr{G}_t]\\
+		&-(1-R^S)\sum_{i=1}^{N-1}\mathbb{E}_{\mathbb{Q}}\left [V_{t_i}^{-} P(t,t_i) | \mathscr{G}_t,\eta=t_i \right]\\
+		&\mathbb{Q}[t_{1}\leq \tau_S \leq t_{i+1}, t_{i+1} \leq \tau_B|\mathscr{G}_t]
+		\end{split}
+		\end{equation}
+		
+	\end{frame}
+	
+	\begin{frame}
+		In the example from chapter 1 section ~\ref{sec:defrisk} regarding pricing a defaultable zero coupon bond, the buyer cannot default as he does not have to make any future payments, in this case, both counterparties are likely to default, which means that their are susceptible to credit risk. Assuming no Wrong-Way-Risk\footnote{negative correlation between the credit quality of a company y the value of its portfolio}, we can neglect the conditioning on the previous equation. In general, this is not true as if two ryom variables are independent doesn't mean that the conditional expectation of the product of those ryom variables is the product of conditional expectations. In this case, the product is well defined because one of the assumptions from chapter 1 was that $\mathscr{F}_t=\mathscr{G}_t \vee \mathscr{H}_t$, where $\mathscr{G}_t$ contains all market information but credit events. Considering the above mentioned , equation ~\ref{eq:BCVAdiscr}  can be written as follows:
+	\end{frame}
+	
+	
+	
+	
+	
+	\begin{frame}
+		\begin{figure}
+			\includegraphics[scale=.5]{CCP}
+		\end{figure}
+	\end{frame}
+	
+	\begin{frame}{Caso Semi Anal\'itico}
+		\begin{equation}
+		CVA_t \simeq  I_{\tau > t} (1-R) \sum_{j=1}^{m}B(t,t_j)EE(t_j)(P(t,t_{j-1})-P(t,t_{j}))
+		\end{equation}
+	\end{frame}
+	
+	\section{DVA y CVA Bilateral}
+	
+	\begin{frame}{Intro}
+		
+		\begin{itemize}
+			\item Hasta ahora solo nos preocupaba la posibilidad de que la contraparte hiciera Default, ignoryo nuestro propio riesgo de cr\'edito.
+			\item Pero, ¿Qu\'e pasa si consideramos dentro del modelo nuestro propio riesgo de default?
+			\item Si consideramos dicho caso, tendremos una reducci''on en el valor del insteumento, la cual depende directamente de nuestra probabilidad de impago.
+			\item El impacto en la valuaci''on del derivado debido a nuestra propia probabilidad de default es lo que llamamos DVA.
+		\end{itemize}
+		
+	\end{frame}
+	
+	
+	\begin{frame}
+		\begin{itemize}
+			\item Uno de los supuestos dentro del CVA es que nuestro DVA equivale al CVA de la contraparte. \'Esto se debe a que si fueran diferentes. ambas contrapartes nounca acordar\'ian un precio \'unico para el producto.
+		\end{itemize}
+	\end{frame}
+	
+	\section{Wrong way Risk}
+	\begin{frame}
+		Up to now, we have assumed independence between credit y the derivative’s
+		underlyings. This helped us to write CVA y DVA as a product of a exposure
+		term times a default probability term. However, this assumption can be unrealistic
+		in some cases. If the dependence between credit y the derivative’s underlying
+		increases counterparty risk, we say that there is wrong way risk. On the other
+		hy, if the dependence reduces counterparty risk, we say that we have right way
+		risk. Wrong way risk is not easy to quantify because this dependence is not easy
+		to determine.
+	\end{frame}
+	
+	
+	\begin{frame}{Ejemplos de Wrong Way Risk}
+		\begin{itemize}
+			\item Comprar un Put a una contraparte relacionada con el subyacente.
+			\item Forward FX Forward o Cross Currency Swap con una entidad gubernamental donde nosotros paguemos moneda extranjera.
+			\item CDS comprado a una contraparte relacionada al cr\'edito subyacente.
+			\item Tasas de inter\'es (Poca dependencia, pero es com\'un observar eventos de default cuyo las tasas son muy bajas o muy altas).
+		\end{itemize}
+	\end{frame}
+
+
+
+\end{document}

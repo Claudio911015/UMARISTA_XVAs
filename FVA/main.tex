@@ -1,0 +1,319 @@
+\documentclass{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{ragged2e}
+\usepackage{textpos}
+\usepackage{mathtools}
+\usepackage{subcaption}
+\usecolortheme{beaver}
+
+%Information to be included in the title page:
+\title{Propuesta para la gestión del \emph{FVA}}
+\author{Claudio Cuevas Pazos}
+\institute{Santander}
+\date{2020}
+
+\titlegraphic{\includegraphics[width=3cm]{logo2.png}
+}
+
+\AtBeginSection[]
+{
+  \begin{frame}
+    \frametitle{Índice}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\begin{document}
+
+\addtobeamertemplate{frametitle}{}{%
+\begin{textblock*}{100mm}(.99\textwidth,-1cm)
+\includegraphics[height=1cm,width=1cm]{logo2.png}
+\end{textblock*}}
+
+\frame{\titlepage}
+\begin{frame}
+    \frametitle{Índice}
+    \tableofcontents
+\end{frame}
+
+\section{Antecedentes}
+
+\begin{frame}
+    \frametitle{Antes de la Crisis del 2008}
+    \begin{itemize}
+        \setlength\itemsep{2em}
+        \item IBOR como tasa libre de riesgo.
+        \item Los bancos se fondeaban a IBOR
+        \item Los bancos podían fondearse fácilmente via depósitos.
+        \item Spread IBOR - OIS $\approx$ 10 bps
+        \item No había regulación respecto a plazos de fondeo y a nivel de liquidez
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Despues de la crisis del 2008}
+    
+
+    \begin{itemize}
+        
+        \setlength\itemsep{1em}
+        \item IBOR ya no se toma como proxy para una tasa libre de riesgo
+        \item Los bancos ya no pueden fondearse a IBOR
+        \item Spread IBOR - OIS $\approx$ 380 bps
+        \item Los reguladores implementan restricciones regulatorias al plazo del fondeo (NSFR) y a la liquidez del banco (LCR)
+        \item Para los derivados colateralizados, la tasa pagada sobre el colateral recibido
+        surgió como la tasa de descuento (ver \cite{piterbarg2010funding}). En el mismo paper, el
+        el autor sostiene que la parte no colateralizada de un derivado, 
+        debe descontarse con las curvas de fondeo del Banco (asimetría de precios entre
+        contrapartes).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Efectos de la regulación en el Fondeo Bancario}
+    
+    \begin{itemize}
+        \setlength\itemsep{1em}
+        \item El \emph{Net Stable Funding Ratio} (NSFR) incentiva a 
+        buscar fuentes de fondeo más estables, esto pone una limitante 
+        en el fondeo de los derivados, ya que era 
+        una práctica común fondearlos a corto plazo debido a 
+        los bajos costos y bajo riesgo del fondeo.
+        \item El \emph{Liquidity Coverage Ratio} (LCR) mide la proporción de activos líquidos de una 
+        institución fnanciera. Ésta métrica es relevante en el contexto del fondeo debido a que 
+        al poder incurrir en problemas regulatorios por no tener suficientes activos líquidos en la cartera, 
+        el costo de fondeo incrementa.
+    \end{itemize}
+\end{frame}
+
+\section{Curva de Fondeo}
+
+\begin{frame}
+    \frametitle{Curva en el fondeo}
+    \begin{itemize}
+        \setlength\itemsep{1em}
+        \item Una de las componentes fundamentales para gestionar el \emph{FVA}, será
+        tener una curva de fondeo, la cual se define de la siguiente forma:
+        \begin{equation*}
+            r_F(t) = r(t)+S_F(t),
+        \end{equation*}
+        donde $r_F(t), r(t), S_F(t)$ representan la tasa de fondeo, la tasa libre de riesgo y 
+        el spread de fondeo bancario respectivamente.
+        \item  Para el propósito de valoración y contabilidad, dichas tasas de fondeo deben ser 
+        basadas en una fuente de información observable, lo que nos orilla a buscar distintas fuentes
+        de las que podamos extraer estas tasas de fondeo.
+        \item Además, debemos considerar una estructura temporal para las tasas de fondeo $r_F(t,T)$, ésto 
+        con el fin de conocer la tasa a cobrar para cualquier plazo.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}
+    \frametitle{Propuestas para curva de fondeo}
+    \begin{enumerate}
+        \setlength\itemsep{1em}
+        \item De acuerdo con \cite{gregory2015xva},podemos obtener las tasas de fondeo 
+        implícitas utilizando instrumentos de deuda emitidos por el banco.
+        \item Si no se tuvieran instrumentos con los cuales obtener las tasas de fondeo, podemos
+        utilizar las tasas establecidos por el esquema de \emph{Funds Transfer Pricing} (FTP).
+        \begin{figure}
+            \centering
+            \includegraphics[scale=0.3]{Treasury2.png}
+        \end{figure}
+        \item Si las dos propuestas anteriores no son viables, existe el conceso de Totem (IHS Markit)
+        en donde los bancos contribuyen sus tasas de fondeo con el fin de obtener un \emph{benchmark}
+        razonable para el fondeo a distintos plazos.
+    \end{enumerate}
+    
+\end{frame}
+
+
+\section{\emph{FVA}}
+
+
+\begin{frame}
+\frametitle{Introducción}
+
+De acuerdo con \cite{green2015xva}, existen 4 formas de explicar la existencia del FVA
+\begin{enumerate}
+    \item El Funding Value Adjustment o "\emph{FVA}" se define como el costo (beneficio) de un préstamo
+    (depósito) creado por un derivado no colateralizado.
+    \item EL \emph{FVA} se define como el costo (beneficio) del colateral de hacer coberturas teniendo 
+    como componente un contrato CSA.
+    \item No existe un mercado de repo para derivados a diferencia del mercado accionario o de bonos. 
+    \item Costo (beneficio) de no tener un contrato CSA.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}
+    \frametitle{Valoración del \emph{FVA}}
+    Con el fin de valorar el \emph{FVA} para una operación, se propone la siguiente ecuación:
+      
+    \begin{eqnarray}
+        FVA &=& - \sum_{i=1}^{m}EFV(t_i)*FS(t_{i-1},t_i)(t_i-t_{i-1}) \\
+        FS(t_{i-1},t_i) &=& \frac{exp(FS(0,t_i)t_i)-exp(FS(0,t_{i-1})t_{i-1})}{t_i-t_{i-1}} \\
+                        &\approx& \frac{FS(0,t_i)t_i-FS(0,t_{i-1})t_{i-1}}{t_i-t_{i-1}}
+    \end{eqnarray}
+
+    Cabe mencionar que se está asumiendo un mismo fondeo para prestar que para pedir prestado
+    (\emph{FVA} simétrico).
+
+    Dada la poca complejidad en el cálculo de $EFV$, éste método facilita el cálculo del
+    FVA del portafolio considerando efectos de \emph{Netting} y colateral por contraparte
+    y por operación.
+\end{frame}
+
+\begin{frame}
+    \frametitle{\emph{Time to go asymmetric?}}
+    \begin{itemize}
+        \item La fórmula anterior hace un fuerte supuesto sobre las tasas de fondeo, de acuerdo con \cite{IHS2018} aún no
+        existe un conenso sobre como calcular el \emph{FVA}. Por un lado se propone usar la misma curva para
+        depósitos que para préstamos o usar distintas curvas para reflejar el \emph{bid/offer} del mercado.
+        \item La fórmula considerando distintas tasas de depósito y préstamo es la siguiente:
+        \begin{equation*}
+            FVA = \underbrace{-\sum_{j}EPE(t_j)FS_B(t_j) \Delta_{t_{j-1},t_j}}_\text{FCA}-\underbrace{\sum_{j}ENE(t_j)FL_l(t_j) \Delta_{t_{j-1},t_j}}_\text{FBA}
+        \end{equation*}
+        $FS_B(t_j)$ determina el spread de fondeo cuando el derivado necesite fondeo, mientras que $FS_L(t_j)$ es el spread de fondeo cuando el derivado genera fondeo.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Caso con portafolios}
+
+    \begin{figure}
+        \centering
+        \begin{subfigure}{.5\textwidth}
+          \centering
+          \includegraphics[width=1.020\linewidth]{asset_heavy_portfolio.png}
+          \caption{Para el caso de un portafolio con operaciones muy dentro del
+          dinero, la componente del FBA no es relevante al momento de calcular el FVA.}
+          \label{fig:sub1}
+        \end{subfigure}%
+        \begin{subfigure}{.5\textwidth}
+          \centering
+          \includegraphics[width=0.95\linewidth]{balanced_portfolio.png}
+          \caption{Teniendo un portafolio balanceado vemos que el FBA tiene una relevancia Mayor al calcular el FVA. Diferencia entre FVA simetrico y asimetrico}
+          \label{fig:sub2}
+        \end{subfigure}
+        \label{fig:test}
+        \end{figure}
+        De acuerdo con \cite{IHS2018}, es probable ver que el estándar de mercado es el 
+        \emph{FVA} asimétrico, por lo que dependiendo del balance del portafolio, el banco
+        tiene que tomar la decisión de afrontar una amortización para alinearse con el estándar establecido
+        en el corto plazo o esperar para ver si dicho estándar cambia.
+\end{frame}
+
+\begin{frame}
+    \frametitle{El \emph{FVA} es el \emph{DVA} realmente?}
+    \begin{itemize}
+        \setlength\itemsep{1em}
+        \item Existen varios argumentos en contra del \emph{FVA} como el
+         expuesto en \cite{hull2012fva} dadas las similitudes del \emph{FVA}
+        con el \emph{DVA} entre otros aspectos, lo cual tiene sentido desde el
+        supuesto que las tasas de fondeo tienen una componente de riesgo de crédito 
+        (mencionado igualmente por \cite{gregory2015xva}).
+        \item No obstante, como es mencionado por \cite{green2015xva} y \cite{green2015xva},
+        los CDS tienen la componente de riesgo de crédito sin contemplar la componente de
+        liquidez de un bono corporativo, por lo que podríamos eliminar el FVA la componente de crédito utilizando 
+        la curva de crédito generada a partir de precios de CDS (o alguna aproximación razonable).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Conclusiones}
+    \begin{itemize}
+        %\setlength\itemsep{2em}
+        \item El \emph{FVA} puede ser un costo o un beneficio que surge por la necesitad
+        de fondear el derivado durante su vigencia. El costo será un beneficio
+        cuando el derivado genere un \emph{mtm} negativo (cobertura CSA con \emph{mtm} positivo) con el cual se pueden
+        reducir las necesidades de fondeo.
+
+        \item Cuando una operación tenga un \emph{mtm} positivo desde el punto 
+        vista del banco, se tendrá que contribuir colateral por las coberturas con \emph{mtm} negativo. El colateral
+        contribuido de esta forma tendrá que fondearse tomando en cuenta las limitantes regulatorias (NSFR) y el rendimiento
+        que otorgará el colateral será a tasa OIS. Este es el punto fundamental de la necesidad de tomar
+        en cuenta el \emph{FVA} al cerrar operaciones no colateralizadas.
+        
+
+        \item Puede demostrarse por argumentos de réplica que podemos expresar el
+        valor de un derivado no colateralizado en términos del precio con colateralización
+        perfecta más el \emph{FVA}.
+    \end{itemize}
+\end{frame}
+
+\section{Gestión del \emph{FVA}}
+
+\begin{frame}
+    \frametitle{Ejemplo : \emph{FVA} de un Swap no colateralizado}
+\begin{itemize}
+    \setlength\itemsep{1em}
+    \item  Si el \emph{mtm} del swap es positivo, entonces el \emph{mtm} de
+    la coberturas será negativas. Dado lo anterior, Se deberá depositar colateral
+    a la contraparte bajo el \emph{CSA}. Por lo que se financiará el colateral
+    pidiendo prestado el efectivo requerido a tasa \emph{rfr} + \emph{S}, donde \emph{S} es el costo de financiamiento a plazo futuro del banco.
+    \item  Asimismo, si el swap presenta una pérdida, habrá una ganancia compensada
+    por las coberturas. En este caso, bajo el \emph{CSA}, el banco recibirá 
+    el colateral excedente. 
+    \item El ejemplo anterior muestra que existe dentro de la operativa no
+    colateralizada un riesgo de fondeo, ya que no sabremos en un futuro la
+    tasa que se deberá pagar por fondear una operacion, ahí la necesidad de un mecanismo para mitigar este riesgo, por lo cual
+    se propone el \emph{FVA} como solución.
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}
+    \frametitle{Propuesta para la gestión del FVA}
+    \begin{itemize}
+        \item El \emph{FVA} tiene como factores de riesgo el nivel de la curva OIS
+        y el spread de fondeo bancario, por lo que podremos estimar las
+        sensibilidades del \emph{FVA} con respecto a los estos factores de
+        riesgo, y éstas sensibilidades nos dictarán el rebalanceo que tendremos
+        que hacer en nuestro portafolio para realizar las coberturas de \emph{FVA}.
+        
+        \item Un tema fundamental en la gestión del \emph{FVA} es la gestión del colateral,
+        ya que en ciertos casos tendremos excedentes de colateral por las coberturas
+        con \emph{mtm} positivo (Fundong Benefit) y dicho colateral podremos reusarlo (\emph{rehypotecation})
+        para financiar otros colaterales.
+
+        \item Una gestión activa del \emph{FVA} puede beneficiarnos en el sentido de poder hacer
+        \emph{Novations} o \emph{Unwindings} de las coberturas buscando beneficios con contrapartes
+        con distintas tasas de fondeo.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Comentarios finales}
+    \begin{itemize}
+        \setlength\itemsep{1em}
+        \item La mayor diferencia entre el \emph{FVA} y otros 
+        costos adicionales, es que el FVA es más fácil de 
+        cuantificar (al menos para los bancos que tienen sistemas 
+        CVA implementados). Creo que continuará la práctica del 
+        mercado de cubrir este costo mediante la ampliación de los 
+        diferenciales \emph{bid-offer}.
+
+        \item Es imperativo tener una calculadora 
+        de rentabilidad marginal que compare las pérdidas y ganancias 
+        comerciales (precio cotizado después de restar el precio neutral 
+        al riesgo y el CVA bilateral) con el FVA y otros costos 
+        incurridos, incluidos los cargos regulatorios de capital. 
+        Solo después de este análisis, se puede tomar la decisión 
+        de ejecutar una operación en particular.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bibliografía}
+    {\footnotesize
+    \bibliography{bibl.bib} }
+    \bibliographystyle{apalike}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,4 @@
+\beamer@sectionintoc {1}{Initial Margin}{3}{0}{1}
+\beamer@sectionintoc {2}{IMVA}{13}{0}{2}
+\beamer@subsectionintoc {2}{1}{Introducción}{14}{0}{2}
+\beamer@subsectionintoc {2}{2}{Cálculo del IMVA}{16}{0}{2}
